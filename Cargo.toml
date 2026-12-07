@@ -1,0 +1,45 @@
+[package]
+name = "flowhawk"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+description = "Flowhawk SDK for Rust: OpenTelemetry tracing, metrics and logs tagged with your business flows, with remote-controlled sampling and redaction"
+homepage = "https://flowhawk.dev/docs/sending-data"
+documentation = "https://docs.rs/flowhawk"
+repository = "https://github.com/flowhawk-dev/flowhawk-rust"
+readme = "README.md"
+keywords = ["observability", "opentelemetry", "tracing", "flowhawk"]
+categories = ["development-tools::debugging", "development-tools::profiling"]
+include = ["src/**", "testdata/**", "Cargo.toml", "README.md", "LICENSE"]
+
+[dependencies]
+http = "1"
+log = { version = "0.4.21", features = ["kv_std"] }
+opentelemetry = { version = "0.33", features = ["trace", "metrics", "logs"] }
+opentelemetry-http = "0.33"
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace", "metrics", "logs"] }
+opentelemetry_sdk = { version = "0.33", features = ["trace", "metrics", "logs"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+uuid = { version = "1", features = ["v4"] }
+# The `tracing` bridge (on by default): spans from #[instrument], axum/tower-http and anything else on `tracing`
+# become OpenTelemetry spans, and events become logs.
+tracing = { version = "0.1.40", optional = true }
+tracing-core = { version = "0.1.32", optional = true }
+tracing-opentelemetry = { version = "0.34", optional = true, default-features = false }
+tracing-subscriber = { version = "0.3.18", optional = true, default-features = false, features = ["registry", "std"] }
+
+[features]
+default = ["tracing"]
+tracing = ["dep:tracing", "dep:tracing-core", "dep:tracing-opentelemetry", "dep:tracing-subscriber"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+opentelemetry_sdk = { version = "0.33", features = ["testing"] }
+sqlx = { version = "0.8", default-features = false, features = ["sqlite", "runtime-tokio"] }
+tokio = { version = "1", features = ["rt", "macros"] }
